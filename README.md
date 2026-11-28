@@ -4,7 +4,7 @@ Single-page Astro website for Mikey Sleighthand, a San Diego magician specializi
 
 ## Tech Stack
 
-- Astro with React integration
+- Astro
 - Plain CSS
 - Static output, deployable to Netlify
 
@@ -12,7 +12,7 @@ Single-page Astro website for Mikey Sleighthand, a San Diego magician specializi
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.23.4+ (or Node.js 24+)
 - npm
 
 ### Installation
