@@ -2,6 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import Testimonials from "../components/Testimonials.astro";
 import FAQ from "../components/FAQ.astro";
+import { getHeroLcpSet, getSceneBackgrounds } from "../data/images";
+
+const heroSet = await getHeroLcpSet();
+const heroFallback = heroSet[heroSet.length - 1];
+const heroSrcset = heroSet.map((image) => `${image.src} ${image.attributes.width}w`).join(", ");
+const sceneUrls = (await getSceneBackgrounds()).map((image) => image.src);
 
 const siteUrl = "https://www.mikeysleighthand.com";
 
@@ -19,14 +25,27 @@ const homePageSchema = {
 ---
 
 <Layout
-  title="San Diego Magician | Mikey Sleighthand"
-  description="San Diego magician Mikey Sleighthand offers close-up magic and sleight of hand entertainment for corporate events and weddings. Available for any destination. Professional performances that elevate your gathering."
+  title="San Diego Magician | Mikey Sleighthand Close-Up Magic"
+  description="San Diego magician Mikey Sleighthand offers close-up and strolling magic for corporate events and weddings. Inquire about a performance for your gathering."
   keywords="San Diego magician, corporate magician San Diego, wedding magician San Diego, magician San Diego, close-up magic San Diego, San Diego corporate events, San Diego wedding entertainment"
   ogUrl={siteUrl}
-  ogImage={`${siteUrl}/image/hero-6.webp`}
+  preloadImageSrcset={heroSrcset}
   structuredData={homePageSchema}
 >
+  <div id="scene-image-pool" hidden data-images={JSON.stringify(sceneUrls)}></div>
   <section id="hero" class="hero-section hero-home scene-section scene-fixed">
+    <img
+      class="scene-photo"
+      src={heroFallback.src}
+      srcset={heroSrcset}
+      sizes="100vw"
+      width={heroFallback.attributes.width}
+      height={heroFallback.attributes.height}
+      alt=""
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+    />
     <div class="hero-content">
       <h1 class="hero-eyebrow">San Diego Magician</h1>
       <h2>Mikey Sleighthand</h2>
@@ -49,7 +68,7 @@ const homePageSchema = {
 
   <section class="magic-arts-section scene-section scene-fixed" id="cards-coins">
     <div class="container">
-      <h2>Cards and Coins</br> Masterfully Handled</h2>
+      <h2>Cards and Coins<br /> Masterfully Handled</h2>
       <p class="section-intro">
         A deck of cards. A few coins. In Mikey&apos;s hands, simple objects become instruments of wonder, vanishing and reappearing as if ruled by unseen frontier law.
       </p>
@@ -58,7 +77,7 @@ const homePageSchema = {
 
   <section class="experience-magic-section scene-section scene-scroll" id="close-up-illusions">
     <div class="container">
-      <h2>Close-Up Illusions</br> Right Before Your Eyes</h2>
+      <h2>Close-Up Illusions<br /> Right Before Your Eyes</h2>
       <p class="section-intro">
         No stage. No curtain. No distance. Mikey brings the impossible to your table, your guests, and your event, close enough to inspect and still beyond explanation.
       </p>

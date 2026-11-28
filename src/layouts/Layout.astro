@@ -2,6 +2,24 @@
 import faqData from '../data/faq.json';
 import testimonialsData from '../data/testimonials.json';
 import ContactForm from '../components/ContactForm.astro';
+import '@fontsource/cinzel/latin-400.css';
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/eb-garamond/latin-400.css';
+import '@fontsource/eb-garamond/latin-400-italic.css';
+import '@fontsource/eb-garamond/latin-500.css';
+import cormorantRoman from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
+import cormorantItalic from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2?url';
+import '../styles/tokens.css';
+import '../styles/styles.css';
+import '../styles/responsive.css';
+import '../styles/transitions.css';
+import '../styles/dynamic-styles.css';
+import { getOgImage } from '../data/images';
 
 interface Props {
   title: string;
@@ -13,10 +31,12 @@ interface Props {
   ogImage?: string;
   noindex?: boolean;
   structuredData?: object | object[];
+  preloadImageSrcset?: string;
 }
 
 const SITE_URL = "https://www.mikeysleighthand.com";
-const DEFAULT_OG_IMAGE = `${SITE_URL}/image/hero-6.webp`;
+const ogAsset = await getOgImage();
+const DEFAULT_OG_IMAGE = new URL(ogAsset.src, Astro.site ?? SITE_URL).href;
 
 const {
   title,
@@ -28,6 +48,7 @@ const {
   ogImage = DEFAULT_OG_IMAGE,
   noindex = false,
   structuredData,
+  preloadImageSrcset,
 } = Astro.props;
 
 const resolvedOgTitle = ogTitle || title;
@@ -223,8 +244,8 @@ const allStructuredData = [
   <meta property="og:type" content="website" />
   <meta property="og:url" content={ogUrl} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image:width" content={String(ogAsset.attributes.width)} />
+  <meta property="og:image:height" content={String(ogAsset.attributes.height)} />
   <meta property="og:image:alt" content={resolvedOgTitle} />
   <meta property="og:site_name" content="Mikey Sleighthand Magic" />
   <meta property="og:locale" content="en_US" />
@@ -242,15 +263,12 @@ const allStructuredData = [
   <link rel="apple-touch-icon" href="/image/favicon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="preload" href={cormorantRoman} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={cormorantItalic} as="font" type="font/woff2" crossorigin />
+  {preloadImageSrcset && (
+    <link rel="preload" as="image" imagesrcset={preloadImageSrcset} imagesizes="100vw" fetchpriority="high" />
+  )}
 
-  <link rel="stylesheet" href="/styles/tokens.css" />
-  <link rel="stylesheet" href="/styles/styles.css" />
-  <link rel="stylesheet" href="/styles/responsive.css" />
-  <link rel="stylesheet" href="/styles/transitions.css" />
-  <link rel="stylesheet" href="/styles/dynamic-styles.css" />
 </head>
 <body>
   <main>
@@ -282,16 +300,8 @@ const allStructuredData = [
     </div>
   </div>
 
-  <script is:inline src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script is:inline src="/js/overlay.js"></script>
-  <script is:inline src="/js/transitions.js"></script>
-  <script is:inline src="/js/navigation.js"></script>
-  <script is:inline src="/js/magicTricks.js"></script>
-  <script is:inline src="/js/forms.js"></script>
-  <script is:inline src="/js/chatbot.js"></script>
-  <script is:inline src="/js/heroSparkles.js"></script>
-  <script is:inline src="/js/landing-scenes.js"></script>
-  <script is:inline src="/js/scroll-hijack.js"></script>
-  <script is:inline src="/js/main.js"></script>
+  <script>
+    import "../scripts/site.js";
+  </script>
 </body>
 </html>

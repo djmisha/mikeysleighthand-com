@@ -29,9 +29,9 @@ import faqData from '../data/faq.json';
     <div class="faq-carousel-wrap">
       <!-- Embla viewport -->
       <div class="embla" id="faq-embla">
-        <div class="embla__container">
+        <ul class="embla__container">
           {faqData.map((item, index) => (
-            <div class="embla__slide" role="listitem">
+            <li class="embla__slide">
               <button
                 class="faq-card card-reveal"
                 data-faq-index={index}
@@ -42,13 +42,13 @@ import faqData from '../data/faq.json';
                 <span class="faq-card-question">{item.question}</span>
                 <span class="faq-card-cta" aria-hidden="true">Read Answer ›</span>
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
       <!-- Dot navigation -->
-      <div class="carousel-dots faq-dots" id="faq-dots" aria-label="FAQ navigation">
+      <div class="carousel-dots faq-dots" id="faq-dots" role="group" aria-label="FAQ navigation">
         {faqData.map((_, i) => (
           <button
             class={`carousel-dot${i === 0 ? ' active' : ''}`}
@@ -85,6 +85,9 @@ import faqData from '../data/faq.json';
   .embla__container {
     display: flex;
     touch-action: pan-y pinch-zoom;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   /* ── Slide — one full-width card per view ── */
@@ -176,24 +179,43 @@ import faqData from '../data/faq.json';
   .faq-dots {
     display: flex;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0;
     margin-top: 1.25rem;
   }
 
   .carousel-dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .carousel-dot::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     border: 1px solid rgba(201, 169, 89, 0.5);
     background: transparent;
-    cursor: pointer;
-    padding: 0;
+    transform: translate(-50%, -50%);
     transition: background 0.25s ease, border-color 0.25s ease;
   }
 
-  .carousel-dot.active {
+  .carousel-dot.active::before {
     background: var(--color-gold, #c9a959);
     border-color: var(--color-gold, #c9a959);
+  }
+
+  .carousel-dot:focus-visible {
+    outline: 2px solid rgba(201, 169, 89, 0.8);
+    outline-offset: 2px;
   }
 
   /* ── Desktop ── */

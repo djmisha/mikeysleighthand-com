@@ -1,6 +1,6 @@
 window.setupOwlChatbot = function () {
   let messageCount = 0;
-  
+
   const genericResponses = [
     "Intriguing question. Mikey's performances blend refined charm with impossible moments—perfect for elevating any gathering.",
     "Ah, you're curious. That's how all great mysteries begin. Mikey specializes in sleight of hand that defies explanation.",
@@ -13,14 +13,14 @@ window.setupOwlChatbot = function () {
     "Interesting... What you're really asking is how to bring true wonder to your event. The answer is simpler than you think.",
     "I sense you're planning something special. Mikey's performances transform gatherings into occasions people remember forever."
   ];
-  
+
   const farewellResponses = [
     "Ah, I must vanish now—much like one of Mikey's cards. For bookings and genuine mysteries, use the inquiry form. *disappears in a shimmer*",
     "Three exchanges... time for me to pull my disappearing act. Ready to witness real magic? Book Mikey. *fades into shadow*",
     "And with that, I take my leave—a proper magician never overstays. Your next impossible moment awaits... book your event. *vanishes*",
     "Three questions answered, and now I must fly. For Mikey's artistry at your event, you know what to do. *dissolves into moonlight*"
   ];
-  
+
   const owlResponses = {
     hello: "Good evening. Ready to witness the impossible?",
     hi: "Greetings, seeker of wonder.",
@@ -45,85 +45,124 @@ window.setupOwlChatbot = function () {
     },
   };
 
-  $(".owl-avatar")
-    .off("click")
-    .on("click", function (e) {
-      e.stopPropagation();
-      $(".chat-window").fadeToggle(300);
-      pulseOwl();
-      $(".suggestion-tags").show();
-    });
+  const owl = document.querySelector(".owl-chatbot");
+  const avatar = document.querySelector(".owl-avatar");
+  const chatWindow = document.querySelector(".chat-window");
+  const closeChat = document.querySelector(".close-chat");
+  const sendBtn = document.querySelector(".send-btn");
+  const chatInput = document.querySelector(".chat-input input");
+  const chatMessages = document.querySelector(".chat-messages");
+  const suggestionTags = document.querySelector(".suggestion-tags");
+  const owlEmoji = document.querySelector(".owl-emoji");
+  if (!owl || !avatar || !chatWindow || !chatMessages || !chatInput) return;
 
-  $(".close-chat")
-    .off("click")
-    .on("click", function (e) {
-      e.stopPropagation();
-      $(".chat-window").fadeOut(300);
+  if (window.__owlAbort) window.__owlAbort.abort();
+  const abort = new AbortController();
+  window.__owlAbort = abort;
+  const signal = abort.signal;
+
+  function show(el) {
+    if (el) el.style.display = "";
+  }
+
+  function hide(el) {
+    if (el) el.style.display = "none";
+  }
+
+  function fade(el, showEl, ms, done) {
+    if (!el) return;
+    el.dataset.open = showEl ? "true" : "false";
+    el.style.transition = "opacity " + ms + "ms ease";
+    if (showEl) {
+      el.style.display = "block";
+      el.style.opacity = "0";
+      void el.offsetWidth;
+      el.style.opacity = "1";
+      if (done) setTimeout(done, ms);
+    } else {
+      el.style.opacity = "0";
       setTimeout(function () {
-        $(".chat-messages .message:not(:first-child)").remove();
-        $(".suggestion-tags").show();
-        messageCount = 0; // Reset counter when manually closing
-      }, 300);
-    });
+        if (el.dataset.open === "true") return;
+        el.style.display = "none";
+        if (done) done();
+      }, ms);
+    }
+  }
 
-  $(".send-btn").off("click").on("click", sendMessage);
-  $(".chat-input input")
-    .off("keypress")
-    .on("keypress", function (e) {
-      if (e.which === 13) {
-        sendMessage();
-      }
-    });
+  function scrollMessages() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function appendMessage(className, text) {
+    const message = document.createElement("div");
+    message.className = "message " + className;
+    message.textContent = text;
+    chatMessages.appendChild(message);
+    scrollMessages();
+  }
+
+  avatar.addEventListener("click", function (e) {
+    e.stopPropagation();
+    fade(chatWindow, chatWindow.dataset.open !== "true", 300);
+    pulseOwl();
+    show(suggestionTags);
+  }, { signal: signal });
+
+  if (closeChat) {
+    closeChat.addEventListener("click", function (e) {
+      e.stopPropagation();
+      fade(chatWindow, false, 300, function () {
+        chatMessages.querySelectorAll(".message:not(:first-child)").forEach(function (el) {
+          el.remove();
+        });
+        show(suggestionTags);
+        messageCount = 0;
+      });
+    }, { signal: signal });
+  }
+
+  if (sendBtn) sendBtn.addEventListener("click", sendMessage, { signal: signal });
+  chatInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") sendMessage();
+  }, { signal: signal });
 
   function sendMessage() {
-    const userInput = $(".chat-input input").val().trim();
+    const userInput = chatInput.value.trim();
     if (userInput === "") return;
-    
+
     messageCount++;
-    
-    $(".chat-messages").append(`<div class="message user">${userInput}</div>`);
-    $(".chat-input input").val("");
-    $(".suggestion-tags").hide();
-    $(".chat-messages").scrollTop($(".chat-messages")[0].scrollHeight);
-    
+    appendMessage("user", userInput);
+    chatInput.value = "";
+    hide(suggestionTags);
+
     setTimeout(function () {
       let botResponse;
-      
-      // After 3 messages, owl says farewell and disappears
+
       if (messageCount >= 3) {
         botResponse = farewellResponses[Math.floor(Math.random() * farewellResponses.length)];
-        $(".chat-messages").append(
-          `<div class="message bot">${botResponse}</div>`
-        );
-        $(".chat-messages").scrollTop($(".chat-messages")[0].scrollHeight);
-        
-        // Trigger disappearing sequence after allowing time to read
-        setTimeout(function() {
+        appendMessage("bot", botResponse);
+        setTimeout(function () {
           owlDisappear();
         }, 4000);
       } else {
         botResponse = getBotResponse(userInput.toLowerCase());
-        $(".chat-messages").append(
-          `<div class="message bot">${botResponse}</div>`
-        );
+        appendMessage("bot", botResponse);
         if (
           botResponse.includes("inquiry form") ||
           botResponse.includes("anything else")
         ) {
-          setTimeout(() => {
-            $(".suggestion-tags").show();
-            $(".chat-messages").scrollTop($(".chat-messages")[0].scrollHeight);
+          setTimeout(function () {
+            show(suggestionTags);
+            scrollMessages();
           }, 500);
         }
-        $(".chat-messages").scrollTop($(".chat-messages")[0].scrollHeight);
       }
-      
+
       pulseOwl();
     }, 800);
   }
 
   function getBotResponse(input) {
-    // Check for specific keywords first
     for (let keyword in owlResponses) {
       if (input.includes(keyword)) {
         return typeof owlResponses[keyword] === "function"
@@ -131,28 +170,40 @@ window.setupOwlChatbot = function () {
           : owlResponses[keyword];
       }
     }
-    // Return random generic response
     return genericResponses[Math.floor(Math.random() * genericResponses.length)];
   }
-  
+
+  function tween(el, props, duration) {
+    return new Promise(function (resolve) {
+      const from = {};
+      const to = {};
+      Object.keys(props).forEach(function (key) {
+        from[key] = getComputedStyle(el)[key];
+        to[key] = props[key];
+      });
+      const anim = el.animate([from, to], { duration: duration, easing: "ease" });
+      anim.onfinish = function () {
+        Object.keys(props).forEach(function (key) {
+          el.style[key] = props[key];
+        });
+        anim.cancel();
+        resolve();
+      };
+    });
+  }
+
   function owlDisappear() {
-    // Close chat window
-    $(".chat-window").fadeOut(300);
-    
-    // Slide owl off screen to the right and keep it gone
-    $(".owl-chatbot").animate({
-      right: "-100px",
-      opacity: 0
-    }, 800, function() {
-      // Hide the owl completely for this session
-      $(".owl-chatbot").hide();
+    fade(chatWindow, false, 300);
+    tween(owl, { right: "-100px", opacity: "0" }, 800).then(function () {
+      owl.style.display = "none";
     });
   }
 
   function pulseOwl() {
-    $(".owl-emoji").css("transform", "scale(1.2)");
+    if (!owlEmoji) return;
+    owlEmoji.style.transform = "scale(1.2)";
     setTimeout(function () {
-      $(".owl-emoji").css("transform", "scale(1)");
+      owlEmoji.style.transform = "scale(1)";
     }, 200);
   }
 
@@ -162,90 +213,62 @@ window.setupOwlChatbot = function () {
   pulseOwl();
 
   window.owlPulseInterval = setInterval(function () {
-    if (Math.random() < 0.2) {
-      pulseOwl();
-    }
+    if (Math.random() < 0.2) pulseOwl();
   }, 5000);
 
   function shakeOwl() {
-    if ($(".chat-window").is(":hidden")) {
-      const shakeSequence = [
-        { right: "15px" },
-        { right: "25px" },
-        { right: "15px" },
-        { right: "25px" },
-        { right: "20px" },
-      ];
-      const shakeDurations = [100, 100, 100, 100, 100];
-      let sequenceIndex = 0;
-      function nextShake() {
-        if (sequenceIndex < shakeSequence.length) {
-          $(".owl-chatbot").animate(
-            shakeSequence[sequenceIndex],
-            shakeDurations[sequenceIndex],
-            function () {
-              sequenceIndex++;
-              nextShake();
-            }
-          );
-        } else {
-          $(".owl-chatbot")
-            .animate({ right: "18px" }, 150)
-            .animate({ right: "20px" }, 150);
-          setTimeout(function () {
-            pulseOwl();
-          }, 100);
-        }
+    if (getComputedStyle(chatWindow).display !== "none") return;
+    const shakeSequence = ["15px", "25px", "15px", "25px", "20px"];
+    let sequenceIndex = 0;
+    function nextShake() {
+      if (sequenceIndex < shakeSequence.length) {
+        tween(owl, { right: shakeSequence[sequenceIndex] }, 100).then(function () {
+          sequenceIndex++;
+          nextShake();
+        });
+      } else {
+        tween(owl, { right: "18px" }, 150).then(function () {
+          return tween(owl, { right: "20px" }, 150);
+        }).then(function () {
+          setTimeout(pulseOwl, 100);
+        });
       }
-      nextShake();
     }
+    nextShake();
   }
 
   function setupRandomMovements() {
     function scheduleNextShake() {
       const minDelay = 8000;
       const maxDelay = 15000;
-      const randomDelay =
-        Math.floor(Math.random() * (maxDelay - minDelay)) + minDelay;
+      const randomDelay = Math.floor(Math.random() * (maxDelay - minDelay)) + minDelay;
       window.owlShakeTimeout = setTimeout(function () {
         shakeOwl();
         scheduleNextShake();
       }, randomDelay);
     }
-    if (
-      $(".owl-chatbot").length > 0 &&
-      !$(".owl-chatbot").data("randomMovementsSetup")
-    ) {
-      $(".owl-chatbot")
-        .css({
-          bottom: "20px",
-          right: "20px",
-          opacity: 1,
-        })
-        .data("randomMovementsSetup", true);
+    if (!owl.dataset.randomMovementsSetup) {
+      owl.style.bottom = "20px";
+      owl.style.right = "20px";
+      owl.style.opacity = "1";
+      owl.dataset.randomMovementsSetup = "true";
       scheduleNextShake();
     }
   }
   setupRandomMovements();
 
-  $(".owl-chatbot")
-    .off("mouseenter mouseleave")
-    .hover(
-      function () {
-        $(this).addClass("owl-hover");
-      },
-      function () {
-        $(this).removeClass("owl-hover");
-      }
-    );
+  owl.addEventListener("mouseenter", function () {
+    owl.classList.add("owl-hover");
+  }, { signal: signal });
+  owl.addEventListener("mouseleave", function () {
+    owl.classList.remove("owl-hover");
+  }, { signal: signal });
 
-  $(".tag")
-    .off("click")
-    .on("click", function () {
-      const query = $(this).data("query");
-      const tagText = $(this).text();
-      $(".chat-input input").val(tagText);
+  document.querySelectorAll(".tag").forEach(function (tag) {
+    tag.addEventListener("click", function () {
+      chatInput.value = tag.textContent;
       sendMessage();
-      $(".suggestion-tags").hide();
-    });
+      hide(suggestionTags);
+    }, { signal: signal });
+  });
 };

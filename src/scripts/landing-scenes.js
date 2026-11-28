@@ -2,18 +2,17 @@
   "use strict";
 
   var SCENE_IDS = ["hero", "services", "cards-coins", "close-up-illusions", "cta"];
-  var IMAGE_POOL = [
-    "/image/hero-01.webp",
-    "/image/hero-02.webp",
-    "/image/hero-03.webp",
-    "/image/hero-04.webp",
-    "/image/hero-05.webp",
-    "/image/hero-06.webp",
-    "/image/hero-07.webp",
-    "/image/hero-08.webp",
-    "/image/hero-09.webp",
-    "/image/hero-10.webp"
-  ];
+
+  function readPool() {
+    var node = document.getElementById("scene-image-pool");
+    if (!node) return [];
+    try {
+      var parsed = JSON.parse(node.getAttribute("data-images") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
 
   function shuffle(arr) {
     var copy = arr.slice();
@@ -27,29 +26,34 @@
   }
 
   function assignSceneBackgrounds() {
-    // Ensure we select at least 5 unique images for 5 sections
-    var shuffled = shuffle(IMAGE_POOL);
-    var selected = shuffled.slice(0, 5); // Take first 5 unique images
-    if (!selected.length) return;
-
-    SCENE_IDS.forEach(function (id, index) {
+    var pool = readPool();
+    if (!pool.length) return;
+    var shuffled = shuffle(pool);
+    var sceneIds = SCENE_IDS.filter(function (id) {
       var section = document.getElementById(id);
-      if (!section) return;
-
-      var image = selected[index]; // Direct assignment, no modulo
-      section.style.backgroundImage = "url(" + image + ")";
+      return section && !section.querySelector(".scene-photo");
+    });
+    sceneIds.forEach(function (id, index) {
+      if (index >= shuffled.length) return;
+      var section = document.getElementById(id);
+      section.style.backgroundImage = 'url("' + shuffled[index] + '")';
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function bootScenes() {
     assignSceneBackgrounds();
     if (typeof window.initHeroSparkles === "function") {
       window.initHeroSparkles();
     }
-    
-    // Initialize text reveal animations
+
     setupTextRevealAnimations();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootScenes);
+  } else {
+    bootScenes();
+  }
 
   // Text reveal animations for all sections
   function setupTextRevealAnimations() {

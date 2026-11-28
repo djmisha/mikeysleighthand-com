@@ -622,7 +622,7 @@
 
   /**
    * Intercepts anchor clicks whose href targets a .scene-section element,
-   * routing them through the animated hijack instead of the native/jQuery
+   * routing them through the animated hijack instead of the native
    * smooth-scroll handler.  Clicks on non-scene links pass through normally.
    */
   function onAnchorClick(e) {
