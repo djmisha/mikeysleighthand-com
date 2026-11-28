@@ -388,25 +388,6 @@ body.overlay-open {
   .secret-explanation { font-size: 1.25rem; } 
 }
 
-/* Magic Sparkle Animation */
-@keyframes sparkle {
-  0% { transform: scale(0) rotate(0deg); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: scale(1) rotate(360deg); opacity: 0; }
-}
-
-.magic-sparkle {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-}
-
-.magic-particle {
-  position: fixed;
-  pointer-events: none;
-  z-index: 10001;
-}
-
 /* ── Contact Form Overlay ── */
 .overlay-contact-form {
   width: 100%;

@@ -90,5 +90,9 @@
   // Exposed for re-initialization after AJAX navigation
   window.initHeroSparkles = createHeroSparkles;
 
-  document.addEventListener("DOMContentLoaded", createHeroSparkles);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", createHeroSparkles);
+  } else {
+    createHeroSparkles();
+  }
 })();

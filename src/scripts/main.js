@@ -43,6 +43,10 @@ window.reinitPage = function () {
   }
 };
 
-$(document).ready(function () {
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function () {
+    window.reinitPage();
+  });
+} else {
   window.reinitPage();
-});
+}

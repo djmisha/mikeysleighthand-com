@@ -41,15 +41,20 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function bootScenes() {
     assignSceneBackgrounds();
     if (typeof window.initHeroSparkles === "function") {
       window.initHeroSparkles();
     }
-    
-    // Initialize text reveal animations
+
     setupTextRevealAnimations();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootScenes);
+  } else {
+    bootScenes();
+  }
 
   // Text reveal animations for all sections
   function setupTextRevealAnimations() {
